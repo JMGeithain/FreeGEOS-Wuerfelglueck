@@ -1,0 +1,477 @@
+/***********************************************************************
+ *
+ *  PROJEKT:   Wuerfelglueck 1.0 fuer FreeGEOS
+ *  DATEI:     wgblock.goh  -  Leiste, Knopf, Spielblock und Tafel
+ *
+ *  Alles mit Schrift zeichnet GEOS direkt. Die Leiste oben sagt, wer dran
+ *  ist, unten sitzt der Knopf zum Wuerfeln, rechts der Spielblock. Die
+ *  Tafel liegt ueber dem Tisch: Titel, Spielende, Bestenliste.
+ *
+ ***********************************************************************/
+
+#pragma code_seg("HudCode")
+
+/***********************************************************************
+ *              Farben
+ ***********************************************************************/
+
+/* Farbnamen: Index in colTab */
+#define CL_BLACK    0
+#define CL_WHITE    1
+#define CL_BAR      2           /* GEOS-Grau */
+#define CL_BARD     3           /* Schattenkante */
+#define CL_TITLE    4           /* Kopfzeilen */
+#define CL_ACCENT   5           /* hervorgehobener Text */
+#define CL_HINT     6           /* moegliche Punkte */
+#define CL_HOVER    7           /* Zeile unter dem Zeiger */
+#define CL_MINE     8           /* Spalte des Spielers, der dran ist */
+#define CL_SUM      9           /* Bonus und Summe */
+#define CL_LINE     10          /* Linien im Block */
+#define NUM_CL      11
+
+/* Palettennummer: [0] mit 16 Farben, [1] mit mehr */
+static const byte colTab[2][NUM_CL] = {
+    { C_BLACK, C_WHITE, C_LIGHT_GRAY, C_DARK_GRAY, C_BLUE, C_RED, C_LIGHT_BLUE,
+      C_YELLOW, C_WHITE, C_LIGHT_GRAY, C_LIGHT_GRAY },
+    { C_BLACK, C_WHITE, P(4,4,4), P(2,2,2), P(1,1,3), P(4,0,0), P(2,3,5),
+      P(5,5,2), P(5,5,4), 29, 28 }
+};
+
+static void
+Area(word c)
+{
+    GrSetAreaColor(curGs, CF_INDEX, colTab[sRgb][c], 0, 0);
+}
+static void
+TextColor(word c)
+{
+    GrSetTextColor(curGs, CF_INDEX, colTab[sRgb][c], 0, 0);
+}
+static void
+Fill(word c, sword l, sword t, sword r, sword b)
+{
+    Area(c);
+    GrFillRect(curGs, l, t, r, b);
+}
+
+/***********************************************************************
+ *              Text
+ ***********************************************************************/
+
+static char  tBuf[80];                  /* hier werden Texte zusammengesetzt */
+static word  tLen;
+
+static void
+TNew(void)
+{
+    tLen = 0;
+    tBuf[0] = 0;
+}
+
+/* Text anhaengen */
+static void
+TStr(const char *s)
+{
+    while (*s && tLen < sizeof(tBuf) - 1) tBuf[tLen++] = *s++;
+    tBuf[tLen] = 0;
+}
+
+/* Zahl anhaengen */
+static void
+TNum(word v)
+{
+    char d[6];
+    word n = 5;
+
+    d[5] = 0;
+    do {
+        d[--n] = (char) ('0' + v % 10);
+        v /= 10;
+    } while (v);
+    TStr(d + n);
+}
+
+/* Schriftgroesse waechst mit dem Fenster (sz) */
+static void
+Font(word size, Boolean bold)
+{
+    GrSetFont(curGs, FID_DTC_URW_SANS, MakeWWFixed(Z(size)));
+    GrSetTextStyle(curGs, bold ? TS_BOLD : 0, bold ? 0 : TS_BOLD);
+}
+
+/* tBuf zeichnen: ab x, um x zentriert oder bis x */
+#define AT_LEFT     0
+#define AT_MID      1
+#define AT_RIGHT    2
+static void
+TDraw(word how, sword x, sword y)
+{
+    sword w = (sword) GrTextWidth(curGs, tBuf, tLen);
+
+    if (how == AT_MID) x -= w / 2;
+    if (how == AT_RIGHT) x -= w;
+    GrDrawText(curGs, x, y, tBuf, tLen);
+}
+
+/* tBuf kuerzen, bis er in die Breite passt */
+static void
+TFit(sword width)
+{
+    while (tLen > 1 && (sword) GrTextWidth(curGs, tBuf, tLen) > width) {
+        tBuf[--tLen] = 0;
+    }
+}
+
+/* Einen Text aus StringsUI zeichnen */
+static void
+TLine(word how, sword x, sword y, word col, optr text)
+{
+    TextColor(col);
+    TNew();
+    TStr(STR(text));
+    TDraw(how, x, y);
+}
+
+/***********************************************************************
+ *              Leiste oben und Knopf unten
+ ***********************************************************************/
+
+/* Kasten mit Kante wie die GEOS-Bedienelemente: raised = erhaben,
+ * sonst eingelassen; fill = Farbe innen */
+static void
+Bevel(sword l, sword t, sword r, sword b, Boolean raised, word fill)
+{
+    Fill(raised ? CL_WHITE : CL_BARD, l, t, r, b);
+    Fill(raised ? CL_BARD : CL_WHITE, l + 1, t + 1, r, b);
+    Fill(fill, l + 1, t + 1, r - 1, b - 1);
+}
+
+/* Teile von HUD_... neu zeichnen */
+static void
+PaintHud(word parts)
+{
+    word    i;
+    sword   x, y;
+    Boolean can = CanRoll();
+
+    if (parts & HUD_MSG) {
+        Fill(CL_BAR, 0, 0, tW, hudH - 1);
+        Fill(CL_WHITE, 0, 0, tW, 1);
+        Fill(CL_BLACK, 0, hudH - 1, tW, hudH);
+        Font(12, TRUE);
+        x = tW - Z(10);
+        if (sMode != M_TITLE && tW >= Z(390)) {     /* rechts die Runde */
+            TNew();
+            TStr(STR(@StrRunde));
+            TNum(RoundNow());
+            TStr("/");
+            TNum(NumFields(sGame.rules));
+            TextColor(CL_TITLE);
+            TDraw(AT_RIGHT, x, Z(5));
+            x -= Z(80);
+        }
+        TNew();
+        if (sMsgName) {
+            TStr(sMsgName);
+            TStr(": ");
+        }
+        if (sMsg) TStr(STR(sMsg));
+        if (sMsgPts != NO_POINTS) {
+            TStr(" - ");
+            TNum(sMsgPts);
+            TStr(STR(@StrPunkte));
+        }
+        TextColor(sMsgLoud ? CL_ACCENT : CL_BLACK);
+        TFit(x - Z(10));
+        TDraw(AT_LEFT, Z(10), Z(5));
+    }
+    if (parts & HUD_BUTTON) {
+        Fill(CL_BAR, 0, barT, tW, H);
+        Fill(CL_BLACK, 0, barT, tW, barT + 1);
+        Fill(CL_BLACK, btnL - 1, btnT - 1, btnR + 1, btnB + 1);
+        Bevel(btnL, btnT, btnR, btnB, !sBtnDown, CL_BAR);
+        if (can) Bevel(btnL + 1, btnT + 1, btnR - 1, btnB - 1, !sBtnDown, CL_BAR);
+        Font(14, TRUE);
+        i = sBtnDown ? 1 : 0;
+        y = (btnT + btnB) / 2 - Z(8);
+        if (!can) {                                 /* nicht waehlbar: grau */
+            TLine(AT_MID, (btnL + btnR) / 2 + 1, y + 1, CL_WHITE, @StrWuerfeln);
+        }
+        TLine(AT_MID, (btnL + btnR) / 2 + i, y + i, can ? CL_BLACK : CL_BARD, @StrWuerfeln);
+
+        /* drei Lampen: so viele Wuerfe sind noch frei */
+        if (sMode == M_GAME) {
+            y = (btnT + btnB) / 2;
+            for (i = 0; i < MAX_ROLLS; i++) {
+                x = btnR + Z(16 + 17 * i);
+                Bevel(x, y - Z(6), x + Z(12), y + Z(6), FALSE,
+                      i < (word) (MAX_ROLLS - sGame.rolls) ? CL_ACCENT : CL_BAR);
+            }
+            Font(12, FALSE);
+            x = btnR + Z(16 + 17 * MAX_ROLLS);
+            TNew();
+            if (sGame.rolls == MAX_ROLLS) TStr(STR(@StrKeiner));
+            else {
+                TNum(MAX_ROLLS - sGame.rolls);
+                TStr(STR(sGame.rolls == MAX_ROLLS - 1 ? @StrWurf : @StrWuerfe));
+            }
+            TextColor(CL_BLACK);
+            if (x + (sword) GrTextWidth(curGs, tBuf, tLen) < tW - Z(4)) {
+                TDraw(AT_LEFT, x + Z(4), y - Z(7));
+            }
+        }
+    }
+}
+
+/***********************************************************************
+ *              Spielblock
+ ***********************************************************************/
+
+/* Welches Feld steht in welcher Zeile? Zeile 0 ist der Kopf. */
+static const byte rowTab[2][MAX_ROWS] = {
+    { R_HEAD, F_ONES, F_TWOS, F_THREES, F_FOURS, F_FIVES, F_SIXES, R_BONUS, F_THREE, F_FOUR,
+      F_FULL, F_SMALL, F_LARGE, F_FIVE, F_CHANCE, R_TOTAL, R_NONE, R_NONE },
+    { R_HEAD, F_ONES, F_TWOS, F_THREES, F_FOURS, F_FIVES, F_SIXES, R_BONUS, F_PAIR, F_TWOPAIR,
+      F_THREE, F_FOUR, F_SMALL, F_LARGE, F_FULL, F_CHANCE, F_FIVE, R_TOTAL }
+};
+
+/* Namen der Felder, Reihenfolge F_... */
+static const optr catName[NUM_CATS] = {
+    @StrF0, @StrF1, @StrF2, @StrF3, @StrF4, @StrF5, @StrPaar, @StrZweiPaare,
+    @StrDreier, @StrVierer, @StrFull, @StrKlein, @StrGross, @StrFuenfer, @StrChance
+};
+
+/* Zeile an der Stelle y, 0xffff = keine */
+static word
+RowAt(sword y)
+{
+    word r;
+
+    if (y < shT) return 0xffff;
+    r = (word) (y - shT) / rowH;
+    return (r < NumRows(sRules)) ? r : 0xffff;
+}
+
+/* Zeile, in der ein Feld steht */
+static word
+RowOf(word cat)
+{
+    word r;
+    for (r = 0; rowTab[sRules][r] != cat; r++) ;
+    return r;
+}
+
+/* Kleiner flacher Wuerfel vor "Einser" ... "Sechser" */
+static void
+MiniDie(sword x, sword y, word v)
+{
+    sword s = Z(11), k, px, py, e = Z(2);
+
+    Fill(CL_BARD, x, y, x + s, y + s);
+    Fill(CL_WHITE, x + 1, y + 1, x + s - 1, y + s - 1);
+    Area(CL_BLACK);
+    for (k = 0; k < 9; k++) {
+        if (!(pipMask[v] & (1 << k))) continue;
+        px = x + (s - e) / 2 + (k % 3 - 1) * Z(3);
+        py = y + (s - e) / 2 + (k / 3 - 1) * Z(3);
+        GrFillRect(curGs, px, py, px + e, py + e);
+    }
+}
+
+/* Ein Kaestchen: Spalte p in der Zeile mit der Oberkante t */
+static void
+PaintCell(word p, word what, sword t, sword ty)
+{
+    const Player *pl = &sGame.pl[p];
+    sword l = colL + p * colW, r = l + colW, x = (l + r) / 2;
+    Boolean mine = (sMode == M_GAME && p == sGame.cur);
+
+    TNew();
+    TextColor(CL_BLACK);
+    if (what == R_HEAD) {
+        Fill(mine ? CL_ACCENT : CL_TITLE, l, t, r - 1, t + rowH - 1);
+        TextColor(CL_WHITE);
+        Font(10, TRUE);
+        TStr(pl->name);
+        TFit(colW - Z(4));
+        TDraw(AT_MID, x, ty + Z(1));
+        Font(12, FALSE);
+        return;
+    }
+    if (what == R_BONUS || what == R_TOTAL) {
+        Fill(CL_SUM, l, t, r - 1, t + rowH - 1);
+        if (what == R_TOTAL) {
+            Font(12, TRUE);
+            TNum(Total(pl));
+        } else if (Upper(pl) >= BONUS_AT) {
+            TextColor(CL_ACCENT);
+            TNum(BonusOf(sGame.rules));
+        } else {                        /* so weit ist es bis zum Bonus */
+            Font(10, FALSE);
+            TextColor(CL_BARD);
+            TNum(Upper(pl));
+            TStr("/");
+            TNum(BONUS_AT);
+            ty += Z(1);
+        }
+        TDraw(AT_MID, x, ty);
+        Font(12, FALSE);
+        return;
+    }
+    if (sFlash && p == sGame.cur && what == sFlashCat) {    /* eben eingetragen */
+        Fill((sFlash / 4) & 1 ? CL_ACCENT : CL_TITLE, l, t, r - 1, t + rowH - 1);
+        TextColor(CL_WHITE);
+        Font(12, TRUE);
+        TNum(pl->score[what]);
+        TDraw(AT_MID, x, ty);
+        Font(12, FALSE);
+        return;
+    }
+    Fill(mine && RowOf(what) == sHover ? CL_HOVER : mine ? CL_MINE : CL_WHITE,
+         l, t, r - 1, t + rowH - 1);
+    if (pl->score[what] != SC_OPEN) {
+        if (pl->score[what]) TNum(pl->score[what]);
+        else TStr("-");                         /* gestrichen */
+        TDraw(AT_MID, x, ty);
+    } else if (mine && sPoss[what] != NO_POINTS && (sOpts & OPT_HINTS)) {
+        TNum(sPoss[what]);                      /* das gaebe es dafuer */
+        TextColor(sPoss[what] ? CL_HINT : CL_LINE);
+        TDraw(AT_MID, x, ty);
+    }
+}
+
+/* Die Zeilen neu zeichnen, deren Bit in rows gesetzt ist */
+static void
+PaintSheet(dword rows)
+{
+    word  r, p, what, num = NumRows(sRules);
+    sword t, ty;
+
+    if (rows == ALL_ROWS) {                     /* Rand rundherum */
+        Fill(CL_BAR, tW, 0, W, H);
+        Fill(CL_BLACK, tW, 0, tW + 1, H);
+        Fill(CL_BLACK, shL - 1, shT - 1, shR + 1, shT + (sword) num * rowH);
+    }
+    GrSetTextStyle(curGs, 0, TS_BOLD);
+    Font(12, FALSE);
+    for (r = 0; r < num; r++) {
+        if (!(rows & (1L << r))) continue;
+        what = rowTab[sRules][r];
+        t = shT + (sword) r * rowH;
+        ty = t + (rowH - Z(15)) / 2;
+        Fill(what == R_BONUS || what == R_TOTAL ? CL_BARD : CL_LINE,
+             shL, t + rowH - 1, shR, t + rowH);
+        /* links der Name des Feldes */
+        Fill(what == R_HEAD ? CL_TITLE :
+             what == R_BONUS || what == R_TOTAL ? CL_SUM :
+             r == sHover ? CL_HOVER : CL_WHITE, shL, t, colL - 1, t + rowH - 1);
+        Fill(CL_LINE, colL - 1, t, colL, t + rowH);
+        if (what == R_HEAD) {
+            Font(12, TRUE);
+            TLine(AT_LEFT, shL + Z(6), ty, CL_WHITE,
+                  sRules == RULES_KLASS ? @StrKlassisch : @StrNordisch);
+            Font(12, FALSE);
+        } else if (what == R_BONUS) {
+            TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, @StrBonus);
+        } else if (what == R_TOTAL) {
+            Font(12, TRUE);
+            TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, @StrSumme);
+            Font(12, FALSE);
+        } else if (what <= F_SIXES) {
+            MiniDie(shL + Z(6), t + (rowH - Z(11)) / 2, what + 1);
+            TLine(AT_LEFT, shL + Z(22), ty, CL_BLACK, catName[what]);
+        } else {
+            TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, catName[what]);
+        }
+        for (p = 0; p < sGame.num; p++) {
+            PaintCell(p, what, t, ty);
+            Fill(CL_LINE, colL + (p + 1) * colW - 1, t, colL + (p + 1) * colW, t + rowH);
+        }
+    }
+}
+
+/***********************************************************************
+ *              Tafel: Titel, Spielende, Bestenliste
+ ***********************************************************************/
+
+/* Grundplatte wie ein GEOS-Dialog: erhabene graue Flaeche mit Kopfzeile */
+static void
+PanelFrame(optr head)
+{
+    Fill(CL_BLACK, pnl, pnt, pnr, pnb);
+    Bevel(pnl + 1, pnt + 1, pnr - 1, pnb - 1, TRUE, CL_BAR);
+    Bevel(pnl + 5, pnt + 5, pnr - 5, pnb - 5, FALSE, CL_BAR);
+    Fill(CL_TITLE, pnl + 6, pnt + 6, pnr - 6, pnt + Z(25));
+    Font(12, TRUE);
+    TLine(AT_MID, (pnl + pnr) / 2, pnt + Z(9), CL_WHITE, head);
+}
+
+/* Eine Zeile einer Rangliste: Platz, Name, Punkte */
+static void
+RankLine(word n, sword y, const char *name, word points)
+{
+    TextColor(n ? CL_BLACK : CL_ACCENT);
+    Font(12, n == 0);
+    TNew();
+    TNum(n + 1);
+    TStr(".");
+    TDraw(AT_RIGHT, pnl + Z(64), y);
+    TNew();
+    TStr(name);
+    TDraw(AT_LEFT, pnl + Z(74), y);
+    TNew();
+    TNum(points);
+    TDraw(AT_RIGHT, pnr - Z(40), y);
+}
+
+static void
+PaintPanel(void)
+{
+    sword mid = (pnl + pnr) / 2, y = pnt + Z(32);
+    word  i, k, n, best;
+    word  done = 0;
+
+    if (sPanel == PN_TITLE) {
+        PanelFrame(@StrWillkommen);
+        Font(26, TRUE);
+        TLine(AT_MID, mid + Z(1), y + Z(2), CL_WHITE, @StrName);
+        TLine(AT_MID, mid, y + Z(1), CL_TITLE, @StrName);
+        Font(12, FALSE);
+        TLine(AT_MID, mid, y + Z(38), CL_BLACK, @StrTitel1);
+        TLine(AT_MID, mid, y + Z(54), CL_BLACK, @StrTitel2);
+        Font(12, TRUE);
+        TLine(AT_MID, mid, y + Z(78), CL_ACCENT, @StrTitel3);
+        return;
+    }
+    if (sPanel == PN_BEST) {
+        PanelFrame(sRules == RULES_KLASS ? @StrBestK : @StrBestN);
+        for (i = 0; i < NUM_BEST; i++) {
+            if (!sBest[sRules][i].points) break;
+            RankLine(i, y + Z(15) * (sword) i, sBest[sRules][i].name, sBest[sRules][i].points);
+        }
+        if (!i) {
+            Font(12, FALSE);
+            TLine(AT_MID, mid, y + Z(24), CL_BLACK, @StrLeer);
+        }
+        Font(12, TRUE);
+        TLine(AT_MID, mid, y + Z(80), CL_ACCENT, @StrZu);
+        return;
+    }
+    /* Spielende: Spieler nach Punkten, der erste mit Krone */
+    PanelFrame(sNewBest ? @StrNeuBest : @StrEnde);
+    DrawIcon(SP_CROWN, pnl + Z(16), y - Z(4), colTab[sRgb][CL_BAR]);
+    for (n = 0; n < sGame.num; n++) {
+        best = 0xffff;
+        for (i = 0; i < sGame.num; i++) {
+            if (done & (1 << i)) continue;
+            k = Total(&sGame.pl[i]);
+            if (best == 0xffff || k > Total(&sGame.pl[best])) best = i;
+        }
+        done |= 1 << best;
+        RankLine(n, y + Z(17) * (sword) n, sGame.pl[best].name, Total(&sGame.pl[best]));
+    }
+    Font(12, TRUE);
+    TLine(AT_MID, mid, y + Z(80), CL_ACCENT, @StrNochmal);
+}
+
+#pragma code_seg()

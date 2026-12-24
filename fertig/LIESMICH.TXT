@@ -1,0 +1,24 @@
+WöRFELGLöCK 1.0 FöR FREEGEOS
+============================
+
+FÅnf WÅrfel, drei WÅrfe je Runde, ein Spielblock: fÅr einen bis vier
+Spieler, auch gegen den Computer.
+
+INSTALLATION
+  WUERFEL.GEO in den Ordner WORLD der FreeGEOS-Installation kopieren
+  und im GeoManager "WÅrfelglÅck" îffnen.
+  WUERFELEC.GEO ist die FehlerprÅf-Version.
+
+BEDIENUNG
+  Knopf, Becher, Leertaste   wÅrfeln
+  Klick auf WÅrfel, 1 bis 5  festhalten / freigeben
+  Klick in den Block         Punkte eintragen
+  Pfeil auf/ab, Eingabe      Feld auswÑhlen und eintragen
+  N, F2                      neues Spiel, Mitspieler, Regeln
+  B                          Bestenliste
+  V                          volle Fenstergrî·e ein/aus
+  T                          Tîne ein/aus
+
+GEOS.INI  [Wuerfelglueck]  Spielstand, Bestenliste, Optionen
+
+2026 (c) by Mîllerjaner - Johannes Mîller, Syhra
