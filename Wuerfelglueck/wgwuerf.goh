@@ -227,6 +227,10 @@ FillFlat(const Pt *p, word n, word pair, sword top)
         }
     }
 
+    /* Ein Auge, das man fast von der Kante sieht, kann zwischen zwei
+     * Bildzeilen fallen. Dann steht first noch auf 32767, und first + top
+     * liefe ueber: gelesen wuerde vor dem Anfang von polL0 und polR0. */
+    if (first >= last) return;
     if (first + top < cvT) first = cvT - top;
     if (last + top > cvB) last = cvB - top;
     if (first >= last) return;
