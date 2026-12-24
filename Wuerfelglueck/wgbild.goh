@@ -280,7 +280,8 @@ PaintThings(void)
 static void
 Compose(sword l, sword t, sword r, sword b)
 {
-    sword y, h;
+    sword y;
+    word  h;                    /* so viele Zeilen passen in den Block */
 
     if (!sRgb) {                /* 4 Bit: nur ganze Bytes, sonst bleiben */
         l &= ~7;                /* am Rand Punkte stehen */
@@ -291,17 +292,13 @@ Compose(sword l, sword t, sword r, sword b)
     if (r > tW) r = tW;         /* tW ist durch 8 teilbar */
     if (b > barT) b = barT;
     if (l >= r || t >= b || !sFelt) return;
-    /* Bitmaps, die nur einen Punkt breit sind, zeichnet GEOS falsch: Pixel
-     * landen an fremder Stelle. Darum schmale Stuecke verbreitern, und
-     * zwar weg von der Tafel. */
-    if (r - l < 8) {
-        if (l < 8 || (sPanel && l == pnr)) r = l + 8;
-        else l = r - 8;
-    }
     feltP = (byte *) MemLock(sFelt);
     h = CANVAS_MAX / (word) (r - l);
     for (; t < b; t = y) {
-        y = (t + h < b) ? t + h : b;
+        /* Vergleichen, was noch fehlt, und nicht t + h: Ist das Stueck nur
+         * einen Punkt breit, ist h = 40000, und das passt nicht in ein
+         * sword. */
+        y = ((word) (b - t) > h) ? t + (sword) h : b;
         if (!CanvasOpen(l, t, r, y)) break;
         PaintTable();
         PaintThings();
