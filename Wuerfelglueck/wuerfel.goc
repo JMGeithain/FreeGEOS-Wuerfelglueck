@@ -64,7 +64,7 @@
 #define FRAME       8           /* Holzrahmen um den Filz */
 #define EDGE        34          /* Kante eines Wuerfels */
 #define LABEL_W     118         /* Namen der Felder im Block */
-#define PANEL_W     264         /* Tafel */
+#define PANEL_W     284         /* Tafel */
 #define PANEL_H     136
 #define CUP_HIGH    (Z(119) * 16)   /* Hoehe der Becheroeffnung */
 
@@ -635,6 +635,7 @@
 
 /* Massstab: sz = 2, 3, 4 bedeutet 1fach, 1,5fach, 2fach */
 static sword   sz = 2;
+static FontID  sFont = FID_BERKELEY;    /* Systemschrift, siehe Font() */
 #define Z(v)        ((sword) ((sword) (v) * sz / 2))
 #define SPR_W(n)    ((sword) sprSize[sz - 2][n][0])
 #define SPR_H(n)    ((sword) sprSize[sz - 2][n][1])
@@ -908,8 +909,10 @@ DefaultSetup(void)
     DisplayScheme ds;
     word          w, dc, i;
     Boolean       colKnown, full = TRUE;
+    dword         size;                 /* Systemgroesse, nicht benutzt */
 
     MemLock(OptrToHandle(@StrName));
+    sFont = GrGetDefFontID(&size);
     InitPalette();
     sSeed = TimerGetCount() * 40503L + 1;
     for (i = 0; i < NUM_DICE; i++) {

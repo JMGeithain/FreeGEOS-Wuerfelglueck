@@ -65,6 +65,9 @@ fortgesetzt.
 | `wgsprite.goh` | Becher und Krone, erzeugt von `tools/make_sprites.py` |
 | `wgicon.goh` | Programmsymbol, erzeugt von `tools/make_icon.py` |
 
+Tafel und Meldungen benutzen die Systemschrift von GEOS (Berkeley), siehe
+`Font()` in `wgblock.goh`.
+
 Die Würfel sind keine fertigen Bilder: Jeder wird für jedes Bild neu gedreht und
 aus Vielecken gezeichnet. Die Augenzahl steht vor dem Rollen fest; gerechnet wird
 rückwärts, darum liegt der Würfel am Ende immer richtig. Ruht der Tisch, steht

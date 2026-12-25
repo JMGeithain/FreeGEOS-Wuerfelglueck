@@ -91,11 +91,32 @@ TNum(word v)
     TStr(d + n);
 }
 
-/* Schriftgroesse waechst mit dem Fenster (sz) */
+static sword fontDy;                    /* siehe Font() */
+
+/***********************************************************************
+ *              Font
+ ***********************************************************************
+ * ZWECK:       Schrift einstellen: die Systemschrift von GEOS (sFont,
+ *              normalerweise Berkeley), dieselbe wie in Menues und
+ *              Knoepfen.
+ * PARAMETER:   size  Punktgroesse beim kleinsten Massstab; sie waechst mit
+ *                    dem Fenster (sz)
+ *              bold  fett
+ * VORGEHEN:    Berkeley ist Punkt fuer Punkt gezeichnet und nur in den
+ *              Groessen aus sizes[] vorhanden. Genommen wird die groesste,
+ *              die nicht ueber die gewuenschte hinausgeht. fontDy rueckt den
+ *              Text um den halben Unterschied nach unten (TDraw), damit er
+ *              in seiner Zeile mittig bleibt.
+ ***********************************************************************/
 static void
 Font(word size, Boolean bold)
 {
-    GrSetFont(curGs, FID_DTC_URW_SANS, MakeWWFixed(Z(size)));
+    static const byte sizes[] = { 18, 14, 12, 10, 9 };
+    word i, want = (word) Z(size);
+
+    for (i = 0; i < sizeof(sizes) - 1 && sizes[i] > want; i++) ;
+    fontDy = ((sword) want - (sword) sizes[i]) / 2;
+    GrSetFont(curGs, sFont, MakeWWFixed(sizes[i]));
     GrSetTextStyle(curGs, bold ? TS_BOLD : 0, bold ? 0 : TS_BOLD);
 }
 
@@ -110,7 +131,7 @@ TDraw(word how, sword x, sword y)
 
     if (how == AT_MID) x -= w / 2;
     if (how == AT_RIGHT) x -= w;
-    GrDrawText(curGs, x, y, tBuf, tLen);
+    GrDrawText(curGs, x, y + fontDy, tBuf, tLen);
 }
 
 /* tBuf kuerzen, bis er in die Breite passt */
@@ -182,6 +203,8 @@ PaintHud(word parts)
             TStr(STR(@StrPunkte));
         }
         TextColor(sMsgLoud ? CL_ACCENT : CL_BLACK);
+        /* lange Meldung: erst kleiner schreiben, dann kuerzen */
+        if ((sword) GrTextWidth(curGs, tBuf, tLen) > x - Z(10)) Font(10, TRUE);
         TFit(x - Z(10));
         TDraw(AT_LEFT, Z(10), Z(5));
     }
