@@ -150,7 +150,7 @@ def packed(pix):
 
 HEAD = """/***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.0 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
  *  DATEI:     wgsprite.goh  -  alle Bilder
  *
  *  ERZEUGT von tools/make_sprites.py - nicht von Hand aendern.

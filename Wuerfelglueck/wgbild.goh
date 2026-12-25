@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.0 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
  *  DATEI:     wgbild.goh  -  der Tisch und was darauf liegt
  *
  *  Je Bild werden zuerst alle geaenderten Rechtecke gesammelt (Dirty);
@@ -459,7 +459,7 @@ DrawChanges(void)
     }
     sDirtyN = 0;
     if (sHudDirty) PaintHud(sHudDirty);
-    if (sRowDirty) PaintSheet(sRowDirty);
+    if (sRowDirty) PaintSheet(sRowDirty, sFull ? SH_ALL : SH_DIFF);
     sFull = FALSE;
     sHudDirty = 0;
     sRowDirty = 0;

@@ -96,4 +96,10 @@ Rollen kommen bei 60 000 Zyklen 27 Bilder je Sekunde an (1024 x 768), bei
 Computergegnern durch. Animationen und Klänge sind auf einem Rechner mit Ton
 geprüft.
 
+## Änderungen
+
+- 1.1: Der Spielblock flackert nicht mehr. Statt der ganzen rechten Seite werden
+  nur noch die Kästchen neu gezeichnet, deren Inhalt sich ändert; ein eben
+  eingetragenes Feld leuchtet ruhig, statt zu blinken.
+
 2026 © Johannes Möller, Syhra – Apache-Lizenz 2.0

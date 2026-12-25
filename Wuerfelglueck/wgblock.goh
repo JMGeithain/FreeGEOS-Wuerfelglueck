@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.0 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
  *  DATEI:     wgblock.goh  -  Leiste, Knopf, Spielblock und Tafel
  *
  *  Alles mit Schrift zeichnet GEOS direkt. Die Leiste oben sagt, wer dran
@@ -278,115 +278,164 @@ MiniDie(sword x, sword y, word v)
     }
 }
 
-/* Ein Kaestchen: Spalte p in der Zeile mit der Oberkante t */
+/* Damit nichts flackert, wird nur gezeichnet, was sich geaendert hat.
+ * cellOld merkt sich je Zeile und Spalte, was auf dem Bildschirm steht:
+ * Farben, Schrift und Inhalt, von Look() in eine Zahl gepackt. Die letzte
+ * Spalte ist die mit den Namen der Felder. */
+#define COL_LABEL   MAX_PLAYERS
+static dword cellOld[MAX_ROWS][MAX_PLAYERS + 1];
+static byte  sSheetMode;                /* SH_..., gilt fuer PaintSheet */
+
+#define Look(back, front, font, value) \
+    ((dword) (value) << 16 | (word) ((font) << 8 | (front) << 4 | (back)))
+
+/* Muss dieses Kaestchen gezeichnet werden? Merkt sich dabei das neue
+ * Aussehen, nur bei SH_EXPOSE nicht: Dort zeichnet GEOS vielleicht bloss
+ * einen Teil davon. */
+static Boolean
+Changed(word r, word col, dword look)
+{
+    if (sSheetMode == SH_EXPOSE) return TRUE;
+    if (sSheetMode == SH_DIFF && cellOld[r][col] == look) return FALSE;
+    cellOld[r][col] = look;
+    return TRUE;
+}
+
+/***********************************************************************
+ *              PaintCell
+ ***********************************************************************
+ * ZWECK:       Ein Kaestchen im Block zeichnen, falls es sich geaendert
+ *              hat.
+ * PARAMETER:   p       Spieler, also die Spalte
+ *              r       Zeile; what = was darin steht (F_... oder R_...)
+ *              t, ty   Oberkante der Zeile und der Schrift
+ * ABLAUF:      Erst Farben, Schrift und Text (tBuf) festlegen, dann mit
+ *              dem vergleichen, was schon dort steht, dann zeichnen.
+ ***********************************************************************/
 static void
-PaintCell(word p, word what, sword t, sword ty)
+PaintCell(word p, word r, word what, sword t, sword ty)
 {
     const Player *pl = &sGame.pl[p];
-    sword l = colL + p * colW, r = l + colW, x = (l + r) / 2;
+    sword   l = colL + p * colW;
     Boolean mine = (sMode == M_GAME && p == sGame.cur);
+    word    back, front = CL_BLACK, value = NO_POINTS;
+    word    size = 12;
+    Boolean bold = FALSE;
 
     TNew();
-    TextColor(CL_BLACK);
-    if (what == R_HEAD) {
-        Fill(mine ? CL_ACCENT : CL_TITLE, l, t, r - 1, t + rowH - 1);
-        TextColor(CL_WHITE);
-        Font(10, TRUE);
+    if (what == R_HEAD) {                       /* Name; aendert sich nur */
+        back = mine ? CL_ACCENT : CL_TITLE;     /* mit einem neuen Spiel */
+        front = CL_WHITE;
+        size = 10;
+        bold = TRUE;
         TStr(pl->name);
-        TFit(colW - Z(4));
-        TDraw(AT_MID, x, ty + Z(1));
-        Font(12, FALSE);
-        return;
-    }
-    if (what == R_BONUS || what == R_TOTAL) {
-        Fill(CL_SUM, l, t, r - 1, t + rowH - 1);
-        if (what == R_TOTAL) {
-            Font(12, TRUE);
-            TNum(Total(pl));
-        } else if (Upper(pl) >= BONUS_AT) {
-            TextColor(CL_ACCENT);
+    } else if (what == R_TOTAL) {
+        back = CL_SUM;
+        bold = TRUE;
+        value = Total(pl);
+        TNum(value);
+    } else if (what == R_BONUS) {
+        back = CL_SUM;
+        value = Upper(pl);
+        if (value >= BONUS_AT) {
+            front = CL_ACCENT;
             TNum(BonusOf(sGame.rules));
         } else {                        /* so weit ist es bis zum Bonus */
-            Font(10, FALSE);
-            TextColor(CL_BARD);
-            TNum(Upper(pl));
+            size = 10;
+            front = CL_BARD;
+            TNum(value);
             TStr("/");
             TNum(BONUS_AT);
-            ty += Z(1);
         }
-        TDraw(AT_MID, x, ty);
-        Font(12, FALSE);
-        return;
+    } else if (sFlash && p == sGame.cur && what == sFlashCat) {
+        back = CL_ACCENT;                       /* eben eingetragen */
+        front = CL_WHITE;
+        bold = TRUE;
+        value = pl->score[what];
+        TNum(value);
+    } else {
+        back = (mine && r == sHover) ? CL_HOVER : mine ? CL_MINE : CL_WHITE;
+        if (pl->score[what] != SC_OPEN) {
+            value = pl->score[what];
+            if (value) TNum(value);
+            else TStr("-");                     /* gestrichen */
+        } else if (mine && sPoss[what] != NO_POINTS && (sOpts & OPT_HINTS)) {
+            value = sPoss[what];                /* das gaebe es dafuer */
+            TNum(value);
+            front = value ? CL_HINT : CL_LINE;
+        }
     }
-    if (sFlash && p == sGame.cur && what == sFlashCat) {    /* eben eingetragen */
-        Fill((sFlash / 4) & 1 ? CL_ACCENT : CL_TITLE, l, t, r - 1, t + rowH - 1);
-        TextColor(CL_WHITE);
-        Font(12, TRUE);
-        TNum(pl->score[what]);
-        TDraw(AT_MID, x, ty);
-        Font(12, FALSE);
-        return;
-    }
-    Fill(mine && RowOf(what) == sHover ? CL_HOVER : mine ? CL_MINE : CL_WHITE,
-         l, t, r - 1, t + rowH - 1);
-    if (pl->score[what] != SC_OPEN) {
-        if (pl->score[what]) TNum(pl->score[what]);
-        else TStr("-");                         /* gestrichen */
-        TDraw(AT_MID, x, ty);
-    } else if (mine && sPoss[what] != NO_POINTS && (sOpts & OPT_HINTS)) {
-        TNum(sPoss[what]);                      /* das gaebe es dafuer */
-        TextColor(sPoss[what] ? CL_HINT : CL_LINE);
-        TDraw(AT_MID, x, ty);
+    if (!Changed(r, p, Look(back, front, size + bold, value))) return;
+
+    Fill(back, l, t, l + colW - 1, t + rowH - 1);
+    Font(size, bold);
+    TFit(colW - Z(4));
+    TextColor(front);
+    TDraw(AT_MID, l + colW / 2, size == 10 ? ty + Z(1) : ty);
+}
+
+/* Name des Feldes am Anfang der Zeile r, falls er sich geaendert hat:
+ * Unter dem Zeiger ist er hinterlegt. */
+static void
+PaintLabel(word r, word what, sword t, sword ty)
+{
+    word back = (what == R_HEAD) ? CL_TITLE :
+                (what == R_BONUS || what == R_TOTAL) ? CL_SUM :
+                (r == sHover) ? CL_HOVER : CL_WHITE;
+
+    if (!Changed(r, COL_LABEL, Look(back, CL_BLACK, 0, sRules))) return;
+    Fill(back, shL, t, colL - 1, t + rowH - 1);
+    Font(12, what == R_HEAD || what == R_TOTAL);
+    if (what == R_HEAD) {
+        TLine(AT_LEFT, shL + Z(6), ty, CL_WHITE,
+              sRules == RULES_KLASS ? @StrKlassisch : @StrNordisch);
+    } else if (what == R_BONUS) {
+        TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, @StrBonus);
+    } else if (what == R_TOTAL) {
+        TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, @StrSumme);
+    } else if (what <= F_SIXES) {
+        MiniDie(shL + Z(6), t + (rowH - Z(11)) / 2, what + 1);
+        TLine(AT_LEFT, shL + Z(22), ty, CL_BLACK, catName[what]);
+    } else {
+        TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, catName[what]);
     }
 }
 
-/* Die Zeilen neu zeichnen, deren Bit in rows gesetzt ist */
+/***********************************************************************
+ *              PaintSheet
+ ***********************************************************************
+ * ZWECK:       Den Spielblock zeichnen.
+ * PARAMETER:   rows    diese Zeilen, ein Bit je Zeile
+ *              mode    SH_DIFF     nur geaenderte Kaestchen
+ *                      SH_ALL      alles, auch Rand und Linien
+ *                      SH_EXPOSE   ebenso, aber fuer MSG_VIS_DRAW
+ ***********************************************************************/
 static void
-PaintSheet(dword rows)
+PaintSheet(dword rows, byte mode)
 {
     word  r, p, what, num = NumRows(sRules);
     sword t, ty;
 
-    if (rows == ALL_ROWS) {                     /* Rand rundherum */
+    sSheetMode = mode;
+    if (mode != SH_DIFF) {                      /* Rand rundherum */
         Fill(CL_BAR, tW, 0, W, H);
         Fill(CL_BLACK, tW, 0, tW + 1, H);
         Fill(CL_BLACK, shL - 1, shT - 1, shR + 1, shT + (sword) num * rowH);
     }
-    GrSetTextStyle(curGs, 0, TS_BOLD);
-    Font(12, FALSE);
     for (r = 0; r < num; r++) {
         if (!(rows & (1L << r))) continue;
         what = rowTab[sRules][r];
         t = shT + (sword) r * rowH;
         ty = t + (rowH - Z(15)) / 2;
-        Fill(what == R_BONUS || what == R_TOTAL ? CL_BARD : CL_LINE,
-             shL, t + rowH - 1, shR, t + rowH);
-        /* links der Name des Feldes */
-        Fill(what == R_HEAD ? CL_TITLE :
-             what == R_BONUS || what == R_TOTAL ? CL_SUM :
-             r == sHover ? CL_HOVER : CL_WHITE, shL, t, colL - 1, t + rowH - 1);
-        Fill(CL_LINE, colL - 1, t, colL, t + rowH);
-        if (what == R_HEAD) {
-            Font(12, TRUE);
-            TLine(AT_LEFT, shL + Z(6), ty, CL_WHITE,
-                  sRules == RULES_KLASS ? @StrKlassisch : @StrNordisch);
-            Font(12, FALSE);
-        } else if (what == R_BONUS) {
-            TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, @StrBonus);
-        } else if (what == R_TOTAL) {
-            Font(12, TRUE);
-            TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, @StrSumme);
-            Font(12, FALSE);
-        } else if (what <= F_SIXES) {
-            MiniDie(shL + Z(6), t + (rowH - Z(11)) / 2, what + 1);
-            TLine(AT_LEFT, shL + Z(22), ty, CL_BLACK, catName[what]);
-        } else {
-            TLine(AT_LEFT, shL + Z(6), ty, CL_BLACK, catName[what]);
+        if (mode != SH_DIFF) {                  /* Linien unten und rechts */
+            Fill(what == R_BONUS || what == R_TOTAL ? CL_BARD : CL_LINE,
+                 shL, t + rowH - 1, shR, t + rowH);
+            for (p = 0; p <= sGame.num; p++) {
+                Fill(CL_LINE, colL + p * colW - 1, t, colL + p * colW, t + rowH);
+            }
         }
-        for (p = 0; p < sGame.num; p++) {
-            PaintCell(p, what, t, ty);
-            Fill(CL_LINE, colL + (p + 1) * colW - 1, t, colL + (p + 1) * colW, t + rowH);
-        }
+        PaintLabel(r, what, t, ty);
+        for (p = 0; p < sGame.num; p++) PaintCell(p, r, what, t, ty);
     }
 }
 

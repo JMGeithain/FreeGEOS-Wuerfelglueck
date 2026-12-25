@@ -1,6 +1,6 @@
 ##############################################################################
 #
-#  PROJEKT:   Wuerfelglueck 1.0 fuer FreeGEOS
+#  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
 #  DATEI:     local.mk  -  das Programm heisst "wuerfel", der Ordner
 #                          "Wuerfelglueck"
 #

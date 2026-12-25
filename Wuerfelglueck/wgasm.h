@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.0 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
  *  DATEI:     wgasm.h  -  kleine Assembler-Funktionen fuer Watcom
  *
  *  Sie fuellen und kopieren Speicher wortweise. Beim Zusammensetzen der

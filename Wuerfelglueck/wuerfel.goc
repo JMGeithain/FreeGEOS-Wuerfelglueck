@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.0 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
  *  DATEI:     wuerfel.goc  -  Hauptdatei: Klassen, Oberflaeche, Nachrichten
  *
  *  Das klassische Spiel mit fuenf Wuerfeln, drei Wuerfen und einem
@@ -114,6 +114,10 @@
 #define R_NONE      103
 #define MAX_ROWS    18
 #define ALL_ROWS    0x3ffffL
+/* wie PaintSheet zeichnet */
+#define SH_DIFF     0           /* nur, was sich geaendert hat */
+#define SH_ALL      1           /* alles */
+#define SH_EXPOSE   2           /* alles, von GEOS verlangt */
 
 /* Mitspieler: Kennungen in den Listen des Dialogs */
 #define PL_NONE     0
@@ -337,7 +341,7 @@
     HINT_MINIMUM_SIZE = { SST_PIXELS | 230, 0, 0 };     /* ganzer Titel */
 }
 @object GenGlyphClass WGAboutLine1 = { GI_visMoniker = "W\237rfelgl\237ck"; }
-@object GenGlyphClass WGAboutLine2 = { GI_visMoniker = "Version 1.0"; }
+@object GenGlyphClass WGAboutLine2 = { GI_visMoniker = "Version 1.1"; }
 @object GenGlyphClass WGAboutLogoGlyph = { GI_visMoniker = list { @WGAboutLogo }; }
 @object GenGlyphClass WGAboutLine4 = { GI_visMoniker = "2026 \251 by M\232llerjaner"; }
 @object GenGlyphClass WGAboutLine5 = { GI_visMoniker = "Johannes M\232ller, Syhra"; }
@@ -700,7 +704,7 @@ static byte    sNext;                       /* NEXT_... */
 static word    sRules;                      /* Regeln des gezeigten Blocks */
 static word    sPoss[NUM_CATS];             /* moegliche Punkte, NO_POINTS */
 static word    sHover = 0xffff;             /* hervorgehobene Zeile */
-static word    sFlash, sFlashCat;           /* eben eingetragenes Feld blinkt */
+static word    sFlash, sFlashCat;           /* eben eingetragenes Feld leuchtet */
 static Boolean sNewBest;
 static word    sPlan, sField;               /* was der Computer vorhat */
 #define NO_PLAN     0xffff
@@ -822,7 +826,7 @@ static word    Upper(const Player *p);
 static word    Total(const Player *p);
 static void    PaintPanel(void);
 static void    PaintHud(word parts);
-static void    PaintSheet(dword rows);
+static void    PaintSheet(dword rows, byte mode);
 /* ... und welche, die dort weiter unten stehen */
 static void    ClearPoss(void);
 static void    SetHover(word r);
@@ -1085,7 +1089,7 @@ FieldInvalid(void)
         FeltInit();
         ComposeAround(mb.R_left, mb.R_top, mb.R_right + 1, mb.R_bottom + 1);
         if (mb.R_top < hudH || mb.R_bottom >= barT) PaintHud(HUD_ALL);
-        if (mb.R_right >= tW) PaintSheet(ALL_ROWS);
+        if (mb.R_right >= tW) PaintSheet(ALL_ROWS, SH_EXPOSE);
         if (sPanel) PaintPanel();
     }
     GrRestoreState(gstate);
