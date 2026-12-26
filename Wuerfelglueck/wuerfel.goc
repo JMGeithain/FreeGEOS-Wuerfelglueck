@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.2 fuer FreeGEOS
  *  DATEI:     wuerfel.goc  -  Hauptdatei: Klassen, Oberflaeche, Nachrichten
  *
  *  Das klassische Spiel mit fuenf Wuerfeln, drei Wuerfen und einem
@@ -45,6 +45,8 @@
 #include <string.h>
 #include <input.h>
 #include <initfile.h>
+#include <thread.h>
+#include <file.h>
 #include <sound.h>
 #include "wgasm.h"
 
@@ -54,6 +56,7 @@
 
 #define HELP_FILE   "W\237rfelgl\237ck Hilfe"       /* USERDATA\HELP */
 #define INI_CAT     "Wuerfelglueck"         /* Abschnitt in GEOS.INI */
+#define DAT_FILE    "WUERFEL.DAT"           /* Spielstand usw. in USERDATA */
 
 #define MIN_W       560         /* kleinstes Spielfeld */
 #define MIN_H       330
@@ -175,6 +178,8 @@
 #define SND_FIVE    9
 #define SND_WIN     10
 #define NUM_SND     11
+
+@include "datei.goh"            /* ReadBlock, WriteBlock: Daten in DAT_FILE */
 
 /***********************************************************************
  *              Klassen
@@ -341,7 +346,7 @@
     HINT_MINIMUM_SIZE = { SST_PIXELS | 230, 0, 0 };     /* ganzer Titel */
 }
 @object GenGlyphClass WGAboutLine1 = { GI_visMoniker = "W\237rfelgl\237ck"; }
-@object GenGlyphClass WGAboutLine2 = { GI_visMoniker = "Version 1.1"; }
+@object GenGlyphClass WGAboutLine2 = { GI_visMoniker = "Version 1.2"; }
 @object GenGlyphClass WGAboutLogoGlyph = { GI_visMoniker = list { @WGAboutLogo }; }
 @object GenGlyphClass WGAboutLine4 = { GI_visMoniker = "2026 \251 by M\232llerjaner"; }
 @object GenGlyphClass WGAboutLine5 = { GI_visMoniker = "Johannes M\232ller, Syhra"; }
@@ -659,7 +664,7 @@ typedef struct {
 #define OVERLAP(l1, t1, r1, b1, l2, t2, r2, b2) \
     ((l1) < (r2) && (l2) < (r1) && (t1) < (b2) && (t2) < (b1))
 
-/* ---------- Spielstand; steht so auch in der GEOS.INI ---------- */
+/* ---------- Spielstand; steht so auch in WUERFEL.DAT ---------- */
 
 typedef struct {
     char  name[NAME_LEN + 1];
@@ -981,7 +986,7 @@ DefaultSetup(void)
         }
         WriteBest();
     }
-    InitFileWriteData(INI_CAT, "Partie", &sGame, sizeof(sGame));
+    WriteBlock("Partie", &sGame, sizeof(sGame));
     InitFileWriteInteger(INI_CAT, "Optionen", sOpts);
     InitFileWriteInteger(INI_CAT, "Wuerfel", sLook);
     InitFileWriteInteger(INI_CAT, "Farben", sRgb);
@@ -1293,7 +1298,7 @@ static const optr seatKind[MAX_PLAYERS] = { @WGKind1, @WGKind2, @WGKind3, @WGKin
     }
     if (!any) sSetup.seat[0].kind = PL_HUMAN;
     sSetup.rules = (byte) @call WGRulesList::MSG_GEN_ITEM_GROUP_GET_SELECTION();
-    InitFileWriteData(INI_CAT, "Spieler", &sSetup, sizeof(sSetup));
+    WriteBlock("Spieler", &sSetup, sizeof(sSetup));
     NewGame();
     KEYS_BACK;
     WakeUp();

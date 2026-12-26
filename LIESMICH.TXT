@@ -1,4 +1,4 @@
-WöRFELGLöCK 1.1 FöR FREEGEOS
+WöRFELGLöCK 1.2 FöR FREEGEOS
 ============================
 
 FÅnf WÅrfel, drei WÅrfe je Runde, ein Spielblock: fÅr einen bis vier
@@ -19,6 +19,7 @@ BEDIENUNG
   V                          volle Fenstergrî·e ein/aus
   T                          Tîne ein/aus
 
-GEOS.INI  [Wuerfelglueck]  Spielstand, Bestenliste, Optionen
+USERDATA\WUERFEL.DAT    Spielstand, Bestenliste und Mitspieler
+GEOS.INI  [Wuerfelglueck]  Optionen
 
 2026 (c) by Mîllerjaner - Johannes Mîller, Syhra

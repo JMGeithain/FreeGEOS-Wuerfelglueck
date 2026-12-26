@@ -47,8 +47,7 @@ fortgesetzt.
 | Chance | alle Augen | alle Augen |
 
 *Optionen*: Töne, mögliche Punkte zeigen, kurze Animation, fünf Würfelfarben,
-16 oder viele Farben, Bestenliste löschen. Alles steht in `GEOS.INI` unter
-`[Wuerfelglueck]`.
+16 oder viele Farben, Bestenliste löschen. Spielstand, Bestenliste und Mitspieler stehen in `USERDATA\WUERFEL.DAT`, die Optionen in `GEOS.INI` unter `[Wuerfelglueck]`.
 
 ## Quelltext
 
@@ -64,6 +63,7 @@ fortgesetzt.
 | `wgton.goh` | Klänge |
 | `wgsprite.goh` | Becher und Krone, erzeugt von `tools/make_sprites.py` |
 | `wgicon.goh` | Programmsymbol, erzeugt von `tools/make_icon.py` |
+| `datei.goh` | Datenblöcke in `USERDATA\WUERFEL.DAT`; in mehreren Programmen gleich |
 
 Tafel und Meldungen benutzen die Systemschrift von GEOS (Berkeley), siehe
 `Font()` in `wgblock.goh`.
@@ -101,6 +101,9 @@ geprüft.
 
 ## Änderungen
 
+- 1.2: Spielstand, Bestenliste und Mitspieler stehen nicht mehr in der `GEOS.INI`, sondern in `USERDATA\WUERFEL.DAT`. Die
+  `GEOS.INI` darf höchstens 25 000 Bytes groß werden, sonst startet FreeGEOS nicht.
+  Alte Einträge ziehen beim ersten Start von selbst um.
 - 1.1: Der Spielblock flackert nicht mehr. Statt der ganzen rechten Seite werden
   nur noch die Kästchen neu gezeichnet, deren Inhalt sich ändert; ein eben
   eingetragenes Feld leuchtet ruhig, statt zu blinken.

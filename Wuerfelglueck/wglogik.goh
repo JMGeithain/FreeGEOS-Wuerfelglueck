@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.2 fuer FreeGEOS
  *  DATEI:     wglogik.goh  -  Spielablauf und Bewegung
  *
  *  Step() rechnet 1/30 Sekunde weiter. Nichts hier zeichnet: Bewegte
@@ -234,22 +234,13 @@ Layout(void)
 }
 
 /***********************************************************************
- *              Bestenliste und Spielstand in der GEOS.INI
+ *              Bestenliste und Spielstand in WUERFEL.DAT
  ***********************************************************************/
-
-/* Datenblock lesen. RUECKGABE: TRUE = da und genau so gross */
-static Boolean
-ReadBlock(const char *key, void *buf, word size)
-{
-    word got = 0;
-    /* InitFileReadDataBuffer gibt FALSE zurueck, wenn der Eintrag da ist */
-    return !InitFileReadDataBuffer(INI_CAT, key, buf, size, &got) && got == size;
-}
 
 static void
 WriteBest(void)
 {
-    InitFileWriteData(INI_CAT, "Beste", sBest, sizeof(sBest));
+    WriteBlock("Beste", sBest, sizeof(sBest));
 }
 
 /* Ergebnis einordnen. RUECKGABE: TRUE = es steht jetzt ganz oben */

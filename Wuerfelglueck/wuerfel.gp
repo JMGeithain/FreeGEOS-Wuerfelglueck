@@ -1,6 +1,6 @@
 ##############################################################################
 #
-#  PROJEKT:   Wuerfelglueck 1.1 fuer FreeGEOS
+#  PROJEKT:   Wuerfelglueck 1.2 fuer FreeGEOS
 #  DATEI:     wuerfel.gp  -  Geode-Parameter fuer den GLUE-Linker
 #
 ##############################################################################
@@ -59,6 +59,7 @@ resource DiceCode     code read-only shared
 resource DrawCode     code read-only shared
 resource HudCode      code read-only shared
 resource LogicCode    code read-only shared
+resource DatCode      code read-only shared
 
 export WGContentClass
 export WGFieldClass
