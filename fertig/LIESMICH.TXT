@@ -1,5 +1,5 @@
-WöRFELGLöCK 1.2 FöR FREEGEOS
-============================
+WöRFELGLöCK 1.2.1 FöR FREEGEOS
+==============================
 
 FÅnf WÅrfel, drei WÅrfe je Runde, ein Spielblock: fÅr einen bis vier
 Spieler, auch gegen den Computer.
@@ -18,8 +18,12 @@ BEDIENUNG
   B                          Bestenliste
   V                          volle Fenstergrî·e ein/aus
   T                          Tîne ein/aus
+  F1                         Hilfe
+
+HILFE
+  WUERFH.000 ("WÅrfelglÅck Hilfe") nach USERDATA\HELP kopieren.
 
 USERDATA\WUERFEL.DAT    Spielstand, Bestenliste und Mitspieler
 GEOS.INI  [Wuerfelglueck]  Optionen
 
-2026 (c) by Mîllerjaner - Johannes Mîller, Syhra
+2026-27 (c) by Mîllerjaner - Johannes Mîller, Syhra

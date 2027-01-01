@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.2 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.2.1 fuer FreeGEOS
  *  DATEI:     wgbild.goh  -  der Tisch und was darauf liegt
  *
  *  Je Bild werden zuerst alle geaenderten Rechtecke gesammelt (Dirty);

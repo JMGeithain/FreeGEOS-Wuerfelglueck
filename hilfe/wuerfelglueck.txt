@@ -5,6 +5,7 @@ Jeder Spieler füllt seine Spalte im Spielblock. In jeder Runde darfst du bis zu
 > Nordische Regeln mit 15 Feldern -> Nordisch
 > Mitspieler -> Mitspieler
 > Optionen -> Optionen
+> Tasten -> Tasten
 
 # Zug | Ein Zug
 1. Klick auf **Würfeln** oder auf den Becher, oder drück die Leertaste.
@@ -38,3 +39,13 @@ Im Menü **Spiel** öffnet **Neues Spiel** das Fenster dafür. Es gibt Platz fü
 * Farbe der Würfel
 * 16 oder viele Farben
 * Bestenliste löschen
+
+# Tasten | Tasten
+* **Leertaste:** würfeln
+* **1 bis 5:** Würfel festhalten oder freigeben
+* **Pfeil hoch und runter, Eingabe:** Feld auswählen und eintragen
+* **N oder F2:** neues Spiel
+* **B:** Bestenliste
+* **V:** volle Fenstergröße ein oder aus
+* **T:** Töne ein oder aus
+* **F1:** diese Hilfe

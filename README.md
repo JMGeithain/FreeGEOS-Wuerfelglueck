@@ -28,6 +28,7 @@ gerechnet, mit Licht und Schatten, über den Filz.
 | B | Bestenliste |
 | V | volle Fenstergröße ein / aus |
 | T | Töne ein / aus |
+| F1 | Hilfe |
 
 Ein angefangenes Spiel wird beim Beenden gesichert und beim nächsten Start
 fortgesetzt.
@@ -54,7 +55,7 @@ fortgesetzt.
 ![Hilfe](bilder/hilfe.png)
 
 `fertig/WUERFH.000` („Würfelglück Hilfe“) in den Ordner `USERDATA\HELP` kopieren. Die Hilfe öffnet
-das Fragezeichen in der Titelleiste. Der Text steht in `hilfe/wuerfelglueck.txt`, daraus baut
+das Fragezeichen in der Titelleiste oder F1. Der Text steht in `hilfe/wuerfelglueck.txt`, daraus baut
 `tools/hilfe.py` die Hilfedatei:
 
 ```
@@ -113,6 +114,8 @@ geprüft.
 
 ## Änderungen
 
+- 1.2.1: F1 öffnet die Hilfe jetzt über die Oberfläche, genau wie das Fragezeichen in der
+  Titelleiste (vorher geschah nichts). Das Logo im Info-Fenster hat eine Endemarke; neue Zeile zur KI.
 - 1.2: Spielstand, Bestenliste und Mitspieler stehen nicht mehr in der `GEOS.INI`, sondern in `USERDATA\WUERFEL.DAT`. Die
   `GEOS.INI` darf höchstens 25 000 Bytes groß werden, sonst startet FreeGEOS nicht.
   Alte Einträge ziehen beim ersten Start von selbst um.
@@ -120,4 +123,4 @@ geprüft.
   nur noch die Kästchen neu gezeichnet, deren Inhalt sich ändert; ein eben
   eingetragenes Feld leuchtet ruhig, statt zu blinken.
 
-2026 © Johannes Möller, Syhra – Apache-Lizenz 2.0
+2026-27 © Johannes Möller, Syhra – Apache-Lizenz 2.0

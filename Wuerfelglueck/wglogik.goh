@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   Wuerfelglueck 1.2 fuer FreeGEOS
+ *  PROJEKT:   Wuerfelglueck 1.2.1 fuer FreeGEOS
  *  DATEI:     wglogik.goh  -  Spielablauf und Bewegung
  *
  *  Step() rechnet 1/30 Sekunde weiter. Nichts hier zeichnet: Bewegte
