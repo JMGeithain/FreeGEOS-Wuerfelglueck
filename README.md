@@ -49,6 +49,18 @@ fortgesetzt.
 *Optionen*: Töne, mögliche Punkte zeigen, kurze Animation, fünf Würfelfarben,
 16 oder viele Farben, Bestenliste löschen. Spielstand, Bestenliste und Mitspieler stehen in `USERDATA\WUERFEL.DAT`, die Optionen in `GEOS.INI` unter `[Wuerfelglueck]`.
 
+## Hilfe
+
+![Hilfe](bilder/hilfe.png)
+
+`fertig/WUERFH.000` („Würfelglück Hilfe“) in den Ordner `USERDATA\HELP` kopieren. Die Hilfe öffnet
+das Fragezeichen in der Titelleiste. Der Text steht in `hilfe/wuerfelglueck.txt`, daraus baut
+`tools/hilfe.py` die Hilfedatei:
+
+```
+python3 tools/hilfe.py hilfe/wuerfelglueck.txt "Würfelglück Hilfe" fertig/WUERFH.000
+```
+
 ## Quelltext
 
 | Datei | Inhalt |

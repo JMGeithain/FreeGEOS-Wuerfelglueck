@@ -1,0 +1,40 @@
+# TOC | Würfelglück – Hilfe
+Jeder Spieler füllt seine Spalte im Spielblock. In jeder Runde darfst du bis zu dreimal würfeln und trägst dann genau ein Feld ein. Wer am Ende die meisten Punkte hat, gewinnt.
+> Ein Zug -> Zug
+> Die Felder -> Felder
+> Nordische Regeln mit 15 Feldern -> Nordisch
+> Mitspieler -> Mitspieler
+> Optionen -> Optionen
+
+# Zug | Ein Zug
+1. Klick auf **Würfeln** oder auf den Becher, oder drück die Leertaste.
+2. Klick auf die Würfel, die liegen bleiben sollen, oder drück die Tasten 1 bis 5. Sie wandern in die Mulde. Noch ein Klick holt sie zurück.
+3. Würfle mit den übrigen weiter.
+4. Klick auf ein Feld im Block, um es einzutragen.
+Der Block zeigt in Blau, was der Wurf in jedem freien Feld bringt. Passt nichts, streichst du ein Feld mit 0.
+Weiter: [Die Felder](Felder)
+
+# Felder | Die Felder
+* **Einser bis Sechser:** Es zählen nur diese Augen. Ab 63 Punkten gibt es einen Bonus.
+* **Dreierpasch, Viererpasch:** drei oder vier gleiche
+* **Full House:** drei gleiche und zwei gleiche
+* **Kleine und Große Straße:** vier oder fünf Augenzahlen in Folge
+* **Fünferpasch:** fünf gleiche, 50 Punkte
+* **Chance:** alle Augen, immer möglich
+
+# Nordisch | Nordische Regeln mit 15 Feldern
+* Hier gibt es dazu **Ein Paar** und **Zwei Paare**.
+* Dreier- und Viererpasch zählen nur die gleichen Würfel, das Full House alle Augen.
+* Die Kleine Straße ist 1 bis 5 (15 Punkte), die Große 2 bis 6 (20 Punkte).
+* Der Bonus ist 50.
+
+# Mitspieler | Mitspieler
+Im Menü **Spiel** öffnet **Neues Spiel** das Fenster dafür. Es gibt Platz für bis zu vier Namen, jeder Platz ist Mensch, Computer oder niemand.
+
+# Optionen | Optionen
+* Töne
+* mögliche Punkte zeigen
+* kurze Animation
+* Farbe der Würfel
+* 16 oder viele Farben
+* Bestenliste löschen
